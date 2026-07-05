@@ -1,4 +1,5 @@
-import { Link } from "expo-router";
+import axios from "axios";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -13,15 +14,26 @@ import {
   View,
 } from "react-native";
 
+const API_URL = "https://awwal-ams-backend.vercel.app/api";
+
 export default function RegisterScreen() {
   const [fullName, setFullName] = useState("");
   const [matricNumber, setMatricNumber] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [department, setDepartment] = useState("");
+  const [level, setLevel] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!fullName || !matricNumber || !email || !password) {
+    if (
+      !fullName ||
+      !matricNumber ||
+      !email ||
+      !password ||
+      !department ||
+      !level
+    ) {
       Alert.alert("Error", "Please fill in all fields");
       return;
     }
@@ -31,14 +43,48 @@ export default function RegisterScreen() {
       return;
     }
 
+    const levelNum = parseInt(level);
+    if (isNaN(levelNum) || levelNum < 100 || levelNum > 500) {
+      Alert.alert("Error", "Level must be 100, 200, 300, 400, or 500");
+      return;
+    }
+
     setLoading(true);
+
     try {
-      // Simulate registration - replace with actual API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      Alert.alert("✅ Success", "Account created successfully!");
-      // router.replace('/(auth)/login'); // Uncomment when ready
-    } catch (error) {
-      Alert.alert("Error", "Registration failed. Please try again.");
+      const response = await axios.post(`${API_URL}/auth/register`, {
+        fullName: fullName.trim(),
+        matricNumber: matricNumber.trim().toUpperCase(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        role: "student",
+        department: department.trim(),
+        level: levelNum,
+      });
+
+      if (response.data.status === "success") {
+        Alert.alert(
+          "✅ Registration Successful!",
+          `Welcome ${fullName}! Your account has been created. Please login to continue.`,
+          [
+            {
+              text: "Go to Login",
+              onPress: () => router.replace("/(auth)/login"),
+            },
+          ],
+        );
+      }
+    } catch (error: any) {
+      console.error("Registration error:", error);
+
+      if (error.response) {
+        const message = error.response.data?.message || "Registration failed";
+        Alert.alert("Registration Failed", message);
+      } else if (error.request) {
+        Alert.alert("Network Error", "Could not connect to server.");
+      } else {
+        Alert.alert("Error", "An unexpected error occurred. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -70,7 +116,7 @@ export default function RegisterScreen() {
 
             <TextInput
               style={styles.input}
-              placeholder="Matric Number"
+              placeholder="Matric Number (e.g., 21/1234CS)"
               placeholderTextColor="#94a3b8"
               value={matricNumber}
               onChangeText={setMatricNumber}
@@ -94,6 +140,23 @@ export default function RegisterScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder="Department (e.g., Computer Science)"
+              placeholderTextColor="#94a3b8"
+              value={department}
+              onChangeText={setDepartment}
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder="Level (100, 200, 300, 400, 500)"
+              placeholderTextColor="#94a3b8"
+              value={level}
+              onChangeText={setLevel}
+              keyboardType="numeric"
             />
 
             <TouchableOpacity

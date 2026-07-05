@@ -1,17 +1,55 @@
 import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import storage from "../../utils/storage";
 
 export default function DashboardScreen() {
-  // For now, simple placeholder
-  const handleLogout = () => {
-    router.replace("/(auth)/login");
+  const [userName, setUserName] = useState("Student");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    try {
+      const userData = await storage.getItem("user");
+      if (userData) {
+        const user = JSON.parse(userData);
+        setUserName(user.fullName || "Student");
+        setUserRole(user.role || "");
+      }
+    } catch (error) {
+      console.error("Failed to load user data:", error);
+    }
+  };
+
+  const handleLogout = async () => {
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await storage.removeItem("accessToken");
+            await storage.removeItem("refreshToken");
+            await storage.removeItem("user");
+            router.replace("/(auth)/login");
+          } catch (error) {
+            Alert.alert("Error", "Failed to logout. Please try again.");
+          }
+        },
+      },
+    ]);
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.welcome}>👋 Hello, Student!</Text>
+        <Text style={styles.welcome}>👋 Hello, {userName}!</Text>
         <Text style={styles.subtitle}>Welcome to Awwal AMS</Text>
+        {userRole && <Text style={styles.roleBadge}>Role: {userRole}</Text>}
       </View>
 
       <View style={styles.card}>
@@ -45,6 +83,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#64748b",
     marginTop: 4,
+  },
+  roleBadge: {
+    fontSize: 12,
+    color: "#2563eb",
+    marginTop: 4,
+    fontWeight: "500",
   },
   card: {
     backgroundColor: "#ffffff",

@@ -1,3 +1,4 @@
+import axios from "axios";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
@@ -11,6 +12,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import storage from "../../utils/storage";
+
+const API_URL = "https://awwal-ams-backend.vercel.app/api";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -24,15 +28,38 @@ export default function LoginScreen() {
     }
 
     setLoading(true);
+
     try {
-      // Simulate login - replace with actual API call later
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
-      // Navigate to dashboard (tabs)
-      router.replace("/(tabs)");
-      
-    } catch (error) {
-      Alert.alert("Error", "Invalid credentials");
+      const response = await axios.post(`${API_URL}/auth/login`, {
+        emailOrMatric: email.trim(),
+        password: password,
+      });
+
+      if (response.data.status === "success") {
+        const { user, tokens } = response.data.data;
+
+        // Store tokens and user data using our storage utility
+        await storage.setItem("accessToken", tokens.accessToken);
+        await storage.setItem("refreshToken", tokens.refreshToken);
+        await storage.setItem("user", JSON.stringify(user));
+
+        // Navigate to dashboard
+        router.replace("/(tabs)");
+      }
+    } catch (error: any) {
+      console.error("Login error:", error);
+
+      if (error.response) {
+        const message = error.response.data?.message || "Invalid credentials";
+        Alert.alert("Login Failed", message);
+      } else if (error.request) {
+        Alert.alert(
+          "Network Error",
+          "Could not connect to server. Please check your internet connection.",
+        );
+      } else {
+        Alert.alert("Error", "An unexpected error occurred. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -44,14 +71,12 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <View style={styles.content}>
-        {/* Logo/Icon */}
         <View style={styles.logoContainer}>
           <Text style={styles.logoText}>📚</Text>
           <Text style={styles.appName}>Awwal AMS</Text>
           <Text style={styles.tagline}>Attendance Management System</Text>
         </View>
 
-        {/* Login Form */}
         <View style={styles.form}>
           <Text style={styles.welcomeText}>Welcome Back</Text>
           <Text style={styles.subtitle}>Sign in to mark attendance</Text>
