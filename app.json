@@ -40,7 +40,8 @@
         {
           "faceIDPermission": "Allow Awwal AMS to use Face ID to securely verify your attendance."
         }
-      ]
+      ],
+      "expo-barcode-scanner"
     ],
     "experiments": {
       "typedRoutes": true
