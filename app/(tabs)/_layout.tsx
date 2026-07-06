@@ -8,7 +8,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: "#2563eb",
         tabBarInactiveTintColor: "#94a3b8",
-        headerShown: false,
+        headerShown: true,
         headerStyle: {
           backgroundColor: "#ffffff",
         },
@@ -23,6 +23,15 @@ export default function TabLayout() {
           title: "Dashboard",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="biometric-enrollment"
+        options={{
+          title: "Biometric",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="finger-print-outline" size={size} color={color} />
           ),
         }}
       />

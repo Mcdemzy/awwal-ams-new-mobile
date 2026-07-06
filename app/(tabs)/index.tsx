@@ -109,7 +109,6 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         </View>
       </View>
-
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>📚 My Courses</Text>
         <Text style={styles.sectionSubtitle}>
@@ -142,15 +141,10 @@ export default function DashboardScreen() {
           </View>
         )}
       </View>
-
+      // Replace the biometric button section with:
       <TouchableOpacity
         style={styles.biometricButton}
-        onPress={() =>
-          Alert.alert(
-            "Coming Soon",
-            "Biometric enrollment will be available soon!",
-          )
-        }
+        onPress={() => router.push("/(tabs)/biometric-enrollment")}
       >
         <Text style={styles.biometricButtonText}>🔐 Enroll Biometrics</Text>
       </TouchableOpacity>
