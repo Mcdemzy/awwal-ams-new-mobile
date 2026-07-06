@@ -25,7 +25,6 @@ export default function DashboardScreen() {
   const [userName, setUserName] = useState("Student");
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     loadUserData();
@@ -132,6 +131,14 @@ export default function DashboardScreen() {
             <Text style={styles.emptyText}>
               You haven't enrolled in any courses yet.
             </Text>
+
+            {/* ✅ ADD THIS BUTTON TO GO TO COURSE REGISTRATION */}
+            <TouchableOpacity
+              style={styles.enrollButton}
+              onPress={() => router.push("/(auth)/course-enrollment")}
+            >
+              <Text style={styles.enrollButtonText}>📝 Enroll in Courses</Text>
+            </TouchableOpacity>
           </View>
         )}
       </View>
@@ -247,6 +254,18 @@ const styles = StyleSheet.create({
     color: "#64748b",
     textAlign: "center",
     marginTop: 4,
+  },
+  enrollButton: {
+    backgroundColor: "#2563eb",
+    borderRadius: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    marginTop: 20,
+  },
+  enrollButtonText: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "600",
   },
   biometricButton: {
     backgroundColor: "#2563eb",

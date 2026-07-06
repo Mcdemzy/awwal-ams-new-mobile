@@ -34,11 +34,54 @@ export default function RootLayout() {
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        const enrolledCourses = response.data.data?.courses || [];
+        // LOG THE RESPONSE TO SEE WHAT WE'RE GETTING
+        console.log(
+          "Enrollment response:",
+          JSON.stringify(response.data, null, 2),
+        );
+
+        // Check if user has courses
+        let enrolledCourses = [];
+
+        // Try different response structures
+        if (response.data?.data?.courses) {
+          enrolledCourses = response.data.data.courses;
+        } else if (response.data?.data && Array.isArray(response.data.data)) {
+          enrolledCourses = response.data.data;
+        } else if (Array.isArray(response.data)) {
+          enrolledCourses = response.data;
+        }
+
+        console.log("Enrolled courses count:", enrolledCourses.length);
         setHasEnrolled(enrolledCourses.length > 0);
-      } catch (error) {
-        // If API fails, assume not enrolled
-        setHasEnrolled(false);
+      } catch (error: any) {
+        console.error("Enrollment check error:", error);
+        console.error("Error response:", error.response?.data);
+        console.error("Error status:", error.response?.status);
+
+        // If 403, user is not authorized to view courses (might not be student)
+        if (error.response?.status === 403) {
+          // Try to get user data to check role
+          try {
+            const userResponse = await axios.get(`${API_URL}/auth/me`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            const user = userResponse.data?.data?.user;
+            if (user?.role === "student") {
+              // Student with no courses yet
+              setHasEnrolled(false);
+            } else {
+              // Not a student
+              setHasEnrolled(true);
+            }
+          } catch (userError) {
+            console.error("Failed to get user data:", userError);
+            setHasEnrolled(false);
+          }
+        } else {
+          // Other errors - assume not enrolled to be safe
+          setHasEnrolled(false);
+        }
       }
     } catch (error) {
       console.error("Auth check error:", error);
@@ -68,19 +111,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <Stack>
         {isAuthenticated ? (
-          // If authenticated, check enrollment
           !hasEnrolled ? (
-            // User is authenticated but not enrolled → show enrollment screen
             <Stack.Screen
               name="(auth)/course-enrollment"
               options={{ headerShown: false }}
             />
           ) : (
-            // User is authenticated AND enrolled → show dashboard
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           )
         ) : (
-          // Not authenticated → show auth screens
           <>
             <Stack.Screen
               name="(auth)/login"
